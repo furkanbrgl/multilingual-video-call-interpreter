@@ -1,0 +1,465 @@
+
+/* ==========================================================================
+   Global Styles (Next.js App) — Multilingual Video Interpreter MVP
+   - System fonts, dark-first design, responsive grid
+   - Accessible focus states & reduced-motion support
+   - Modern sliders for MixControl (Original vs Interpreted)
+   ========================================================================== */
+
+/* ------------------------------
+   0) CSS Variables & Resets
+   ------------------------------ */
+   :root {
+    /* brand */
+    --brand-1: #667eea; /* primary */
+    --brand-1-dark: #5568d3;
+    --brand-2: #764ba2; /* secondary */
+  
+    /* semantic */
+    --success: #10b981;
+    --success-dark: #059669;
+    --danger: #ef4444;
+    --danger-dark: #dc2626;
+  
+    /* surface & text (dark-first) */
+    --bg: #1a1a1a;
+    --bg-2: #2a2a2a;
+    --bg-3: #3a3a3a;
+    --text: #ffffff;
+    --text-2: #cccccc;
+    --text-3: #999999;
+  
+    /* tiles */
+    --tile-radius: 12px;
+    --tile-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  
+    /* controls */
+    --focus-ring: 0 0 0 3px rgba(102, 126, 234, 0.45);
+  }
+  
+@media (max-width: 480px) {
+  .mix-control .slider-group span { min-width: 64px; }
+  .mix-control input[type="range"] { width: 160px; }
+}
+
+  /* Light theme (auto) */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f7f7fb;
+      --bg-2: #ffffff;
+      --bg-3: #e8eaf6;
+      --text: #1f2937;
+      --text-2: #4b5563;
+      --text-3: #6b7280;
+      --tile-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+  }
+  
+  /* Reset & base */
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+  
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100vw;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+                 Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue",
+                 sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Consistent focus */
+  :where(a, button, input, select, textarea) {
+    outline: none;
+  }
+  :where(a, button, input, select, textarea):focus-visible {
+    box-shadow: var(--focus-ring);
+    border-radius: 6px;
+  }
+  
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+  
+  /* Scrollbar (WebKit) */
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: var(--bg-2); }
+  *::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 6px; }
+  
+  /* Utility */
+  .hidden { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  
+  /* ------------------------------
+     1) Landing / Join
+     ------------------------------ */
+  .container {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
+  }
+  
+  .join-form {
+    background: var(--bg-2);
+    color: var(--text);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: var(--tile-shadow);
+    max-width: 560px;
+    width: 100%;
+  }
+  
+  .join-form h1 {
+    margin: 0 0 0.5rem;
+    color: var(--text);
+    text-align: center;
+    font-size: 1.6rem;
+    letter-spacing: 0.2px;
+  }
+  .join-form p {
+    margin: 0 0 2rem;
+    color: var(--text-2);
+    text-align: center;
+  }
+  
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+  
+  .language-select,
+  .room-input {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 2px solid var(--bg-3);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .language-select:focus,
+  .room-input:focus {
+    border-color: var(--brand-1);
+    background: var(--bg-2);
+  }
+  
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.05s ease, background 0.2s ease;
+    will-change: transform;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  
+  .btn-primary {
+    background: var(--brand-1);
+    color: #fff;
+    width: 100%;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--brand-1-dark); }
+  
+  .btn-secondary {
+    background: var(--brand-2);
+    color: #fff;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .btn-secondary:hover:not(:disabled) { background: #5d3a7e; }
+  
+  .divider {
+    text-align: center;
+    margin: 2rem 0;
+    position: relative;
+  }
+  .divider::before,
+  .divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: var(--bg-3);
+  }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+  .divider span {
+    background: var(--bg-2);
+    padding: 0 1rem;
+    color: var(--text-3);
+    position: relative;
+    z-index: 1;
+  }
+  
+  .loading {
+    text-align: center;
+    color: #fff;
+    font-size: 1.2rem;
+  }
+  
+  /* ------------------------------
+     2) Room Layout
+     ------------------------------ */
+  .room-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+  }
+  
+  .room-header {
+    padding: 1rem 2rem;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--bg-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .room-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  
+  .room-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .room-info span {
+    font-size: 0.95rem;
+    color: var(--text-2);
+  }
+  .status {
+    color: #4ade80 !important; /* green */
+    font-weight: 600;
+  }
+  
+  /* ------------------------------
+     3) Video Tiles
+     ------------------------------ */
+  .video-tiles {
+    flex: 1;
+    padding: 2rem;
+    display: grid;
+    place-items: center;
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1400px;
+  }
+  .video-tile {
+    position: relative;
+    background: var(--bg-2);
+    border-radius: var(--tile-radius);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    box-shadow: var(--tile-shadow);
+  }
+  .video-element {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--bg);
+  }
+  .video-label {
+    position: absolute;
+    inset: auto 0 0 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    padding: 0.85rem 1rem;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  
+  /* ------------------------------
+     4) Room Controls
+     ------------------------------ */
+  .room-controls {
+    padding: 1.25rem 2rem;
+    background: var(--bg-2);
+    border-top: 1px solid var(--bg-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  
+  /* --- MixControl (dual sliders) --- */
+  .mix-control {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .mix-control label {
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+  
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  /* Range input track */
+  .mix-control input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 200px;
+    height: 4px;
+    background: var(--bg-3);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+  
+  /* WebKit thumb */
+  .mix-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--brand-1);
+    border: 2px solid var(--brand-1-dark);
+    transition: background 0.2s, transform 0.1s;
+  }
+  
+  /* Firefox thumb */
+  .mix-control input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--brand-1);
+    border: 2px solid var(--brand-1-dark);
+    transition: background 0.2s, transform 0.1s;
+  }
+  
+  /* Hover/active */
+  .mix-control input[type="range"]:hover::-webkit-slider-thumb,
+  .mix-control input[type="range"]:hover::-moz-range-thumb {
+    background: var(--brand-1-dark);
+  }
+  .mix-control input[type="range"]:active::-webkit-slider-thumb,
+  .mix-control input[type="range"]:active::-moz-range-thumb {
+    transform: scale(1.06);
+  }
+  
+  .mix-control .slider-group span {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    min-width: 80px;
+  }
+  
+  /* Legacy button toggle (kept for backward compatibility)
+     Prefer sliders; these styles let you keep your old UI if needed. */
+  .mix-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .mix-buttons button {
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--bg-3);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mix-buttons button:hover { border-color: var(--brand-1); }
+  .mix-buttons button.active {
+    background: var(--brand-1);
+    border-color: var(--brand-1);
+  }
+  
+  /* Action buttons */
+  .control-buttons { display: flex; gap: 1rem; }
+  .btn-muted {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-muted:hover { background: var(--danger-dark); }
+  
+  .btn-unmuted {
+    background: var(--success);
+    color: #fff;
+  }
+  .btn-unmuted:hover { background: var(--success-dark); }
+  
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-danger:hover { background: var(--danger-dark); }
+  
+  /* ------------------------------
+     5) Responsive
+     ------------------------------ */
+  @media (max-width: 1024px) {
+    .video-grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .video-grid { grid-template-columns: 1fr; }
+    .room-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .room-controls { flex-direction: column; align-items: stretch; }
+    .control-buttons { width: 100%; }
+    .control-buttons .btn { flex: 1; }
+  }
+  
+.db-readout {
+  min-width: 64px;
+  text-align: right;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.db-readout[title] { cursor: help; }
+
+.latency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--bg-3);
+  border-radius: 999px;
+}
+.latency-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #4ade80; /* green by default */
+}
+.latency-badge .latency-text {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+/* Optional thresholds: color the dot based on p50 */
+.latency-badge[data-p50='fast'] .dot { background: #4ade80; }    /* green */
+.latency-badge[data-p50='ok']   .dot { background: #f59e0b; }    /* amber */
+.latency-badge[data-p50='slow'] .dot { background: #ef4444; }    /* red */
