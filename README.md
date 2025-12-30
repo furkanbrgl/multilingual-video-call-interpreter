@@ -1325,6 +1325,28 @@ Returns configured assistant IDs from environment variables.
 
 ## 🐛 Troubleshooting
 
+### Known Issues
+
+#### Local Voice Turned Off
+
+**Issue:** The local participant's microphone audio is intentionally not published to prevent feedback loops and echo.
+
+**Why:** 
+- When the interpreter is active, your microphone would pick up the translated audio from speakers
+- This would create a feedback loop where Vapi translates its own output
+- To prevent this, the local microphone track is captured but not published
+
+**Current Behavior:**
+- Local microphone is captured for Vapi translation (Leg A)
+- Local microphone is NOT published to LiveKit
+- Only translated audio tracks are published
+- Remote participants only hear your translated speech, not your original voice
+
+**Workaround:**
+- This is by design and intentional
+- If you need to hear your own voice, you can enable "Monitor original" in MixGraph (but this only works for remote participants' original audio)
+- For local voice monitoring, you would need to implement a separate audio routing mechanism
+
 ### Common Issues
 
 #### Issue: No Audio Heard
