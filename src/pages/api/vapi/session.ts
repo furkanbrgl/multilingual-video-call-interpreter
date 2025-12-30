@@ -31,12 +31,16 @@ type Body = {
   languages?: { original?: string; legA?: string; legB?: string };
 };
 
+function uniq(arr: string[]) {
+  return Array.from(new Set(arr.filter(Boolean)));
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
 
   try {
     const { VAPI_ORG_ID, VAPI_PRIVATE_KEY, VAPI_ALLOWED_ASSISTANT_IDS } = requireServerEnv();
-    const APP_URL = requireAppUrlForServer(); // optional; used for origin restriction
+    const APP_URL = requireAppUrlForServer(); // optional
 
     const body = (req.body ?? {}) as Body;
 
@@ -64,13 +68,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const iat = Math.floor(Date.now() / 1000);
     const exp = iat + 60 * 5;
 
+    // ✅ Allow the browser origin you’re *actually* using (important for Cloudflare tunnels)
+    const reqOrigin = typeof req.headers.origin === "string" ? req.headers.origin : "";
+    const allowedOrigins = uniq([
+      ...(APP_URL ? [APP_URL] : []),
+      ...(reqOrigin ? [reqOrigin] : []),
+    ]);
+
     const payload = {
       orgId: VAPI_ORG_ID,
       token: {
         tag: "public",
         restrictions: {
           enabled: true,
-          allowedOrigins: APP_URL ? [APP_URL] : [],
+          allowedOrigins,
           allowedAssistantIds,
           allowTransientAssistant: false,
         },
@@ -90,7 +101,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (aidA) assistants.push({ id: aidA, leg: "A" });
     if (aidB) assistants.push({ id: aidB, leg: "B" });
 
-    return res.status(200).json({ token: jwt, assistants });
+    return res.status(200).json({
+      token: jwt,
+      assistants,
+      allowedOrigins, // helpful for debugging; remove later if you want
+      allowedAssistantIds,
+    });
   } catch (err) {
     console.error("[api/vapi/session] error", err);
     return res.status(500).json({ error: "internal_error" });

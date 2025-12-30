@@ -26,7 +26,6 @@ export default function RoomPage() {
     room,
     originalStream,
     translatedStream,
-    legStreams,
     localVideoTrack,
     remoteParticipants,
     unlockAudio,
@@ -49,7 +48,7 @@ export default function RoomPage() {
   useEffect(() => {
     if (!combinedPreview || !previewAudioRef.current) return;
     previewAudioRef.current.srcObject = combinedPreview;
-    previewAudioRef.current.play().catch(() => {});
+    // Do NOT autoplay preview; it will double-play and can create echo/loops.
   }, [combinedPreview]);
 
   if (!router.isReady || !roomName) return <div style={{ padding: 16 }}>Loading room…</div>;
@@ -59,34 +58,35 @@ export default function RoomPage() {
       <header style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "center" }}>
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <h2 style={{ margin: 0 }}>Multilingual Interpreter — {roomName}</h2>
+
           <button onClick={unlockAudio}>Start Audio</button>
-          <button onClick={startInterpreter}>Start Interpreter</button>
+
+          <button onClick={startInterpreter} disabled={!audioReady}>
+            Start Interpreter
+          </button>
+
           <button onClick={stopInterpreter}>Stop Interpreter</button>
+
           <LatencyBadge label="Leg A" p50={a.p50} p90={a.p90} sampleSize={a.n} />
           <LatencyBadge label="Leg B" p50={b.p50} p90={b.p90} sampleSize={b.n} />
         </div>
+
         <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <input type="checkbox" checked={showCaptions} onChange={(e) => setShowCaptions(e.target.checked)} />
           Show captions
         </label>
       </header>
 
-      <div
-        style={{
-          marginTop: 8,
-          background: "#111",
-          color: "#fff",
-          padding: "6px 10px",
-          borderRadius: 6,
-          display: "flex",
-          gap: 16,
-          fontSize: 13,
-          flexWrap: "wrap",
-        }}
-      >
+      <div style={{ marginTop: 8, background: "#111", color: "#fff", padding: "6px 10px", borderRadius: 6, display: "flex", gap: 16, fontSize: 13, flexWrap: "wrap" }}>
         <div><strong>You speak:</strong> {languages.original}</div>
         <div><strong>Other hears:</strong> {languages.legA}</div>
         <div><strong>You hear:</strong> {languages.legB}</div>
+      </div>
+
+      <div style={{ marginTop: 4, padding: "4px 8px", background: "#1a1a1a", borderRadius: 4, fontSize: 11, color: "#888" }}>
+        💡 <strong>URL Parameters:</strong> o={languages.original} (you speak), a={languages.legA} (other hears), b={languages.legB} (you hear)
+        <br />
+        <strong>Correct setup:</strong> PC: o=tr&a=en&b=tr | Phone: o=en&a=tr&b=en
       </div>
 
       <section style={{ marginTop: 16 }}>
@@ -116,17 +116,24 @@ export default function RoomPage() {
       )}
 
       <section style={{ marginTop: 24 }}>
-      <MixGraph
-  originalStream={originalStream}
-  translatedStream={translatedStream}
-  audioCtxRef={audioCtxRef}
-  audioReady={audioReady}
-  onCombinedStream={(stream) => setCombinedPreview(stream)}
-/>
+        <MixGraph
+          originalStream={originalStream}
+          translatedStream={translatedStream}
+          audioCtxRef={audioCtxRef}
+          audioReady={audioReady}
+          onCombinedStream={(stream) => setCombinedPreview(stream)}
+        />
+  <div style={{ marginTop: 8, padding: 8, border: "1px solid #333", borderRadius: 6, fontSize: 12 }}>
+  <div><strong>Audio ready:</strong> {audioReady ? "yes" : "no"}</div>
+  <div><strong>AudioContext:</strong> {audioCtxRef.current?.state ?? "none"}</div>
+  <div><strong>Translated stream:</strong> {translatedStream ? "present" : "missing"}</div>
+  <div><strong>Original stream:</strong> {originalStream ? "present" : "missing"}</div>
+  <div><strong>Remote participants:</strong> {remoteParticipants.size}</div>
+  </div>
 
         <div style={{ marginTop: 8 }}>
           <label>Combined Mix Preview</label>
-          <audio ref={previewAudioRef as any} controls />
+          <audio ref={previewAudioRef as any} controls muted data-preview />
         </div>
       </section>
     </div>

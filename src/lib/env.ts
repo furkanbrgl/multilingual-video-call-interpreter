@@ -7,6 +7,7 @@
 
 const isServer = typeof window === 'undefined';
 
+
 /** Client-safe values (browser) */
 export const envClient = {
   LIVEKIT_URL: process.env.NEXT_PUBLIC_LIVEKIT_URL ?? '',

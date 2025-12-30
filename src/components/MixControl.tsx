@@ -1,20 +1,17 @@
-
 // src/components/MixControl.tsx
-// Dual gain sliders with dB readouts: Original (remote mic) and Interpreted (Vapi TTS)
-
-import { resumeAudioContext } from '@/lib/audio';
+import React from "react";
+import { resumeAudioContext } from "@/lib/audio";
 
 type MixControlProps = {
-  originalGain: number;                 // 0.0 — 1.0
-  interpretedGain: number;              // 0.0 — 1.0
+  originalGain: number;
+  interpretedGain: number;
   onOriginalChange: (v: number) => void;
   onInterpretedChange: (v: number) => void;
-  className?: string;                   // optional wrapper class
+  className?: string;
 };
 
-// Convert linear gain [0..1] to dB (20*log10). Clamp 0 to -∞ -> show "mute" or floor (e.g., -60 dB).
 export function gainToDb(gain: number, floorDb = -60): string {
-  if (gain <= 0) return 'mute';
+  if (gain <= 0) return "mute";
   const db = 20 * Math.log10(gain);
   return db < floorDb ? `${floorDb} dB` : `${db.toFixed(1)} dB`;
 }
@@ -30,14 +27,21 @@ export default function MixControl({
   onInterpretedChange,
   className,
 }: MixControlProps) {
-  // Resume AudioContext on first user interaction to avoid autoplay restrictions
-  const ensureAudioReady = () => { void resumeAudioContext(); };
+  const ensureAudioReady = () => {
+    // Best-effort: unlock AudioContext on any user gesture
+    void resumeAudioContext();
+  };
+
+  const gestureHandlers = {
+    onPointerDown: ensureAudioReady,
+    onTouchStart: ensureAudioReady,
+    onMouseDown: ensureAudioReady,
+  } as const;
 
   return (
-    <div className={`mix-control ${className ?? ''}`}>
+    <div className={`mix-control ${className ?? ""}`}>
       <label>Audio Mix</label>
 
-      {/* Original group */}
       <div className="slider-group" aria-label="Original volume">
         <span>Original</span>
         <input
@@ -47,8 +51,7 @@ export default function MixControl({
           step={SLIDER_STEP}
           value={originalGain}
           aria-valuetext={gainToDb(originalGain)}
-          onMouseDown={ensureAudioReady}
-          onTouchStart={ensureAudioReady}
+          {...gestureHandlers}
           onChange={(e) => onOriginalChange(+e.target.value)}
         />
         <span className="db-readout" title="Original volume (dB)">
@@ -56,7 +59,6 @@ export default function MixControl({
         </span>
       </div>
 
-      {/* Interpreted group */}
       <div className="slider-group" aria-label="Interpreted volume">
         <span>Interpreted</span>
         <input
@@ -66,8 +68,7 @@ export default function MixControl({
           step={SLIDER_STEP}
           value={interpretedGain}
           aria-valuetext={gainToDb(interpretedGain)}
-          onMouseDown={ensureAudioReady}
-          onTouchStart={ensureAudioReady}
+          {...gestureHandlers}
           onChange={(e) => onInterpretedChange(+e.target.value)}
         />
         <span className="db-readout" title="Interpreted volume (dB)">
